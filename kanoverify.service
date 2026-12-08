@@ -1,0 +1,21 @@
+# /etc/systemd/system/kanoverify.service
+[Unit]
+Description=Kano State Certificate Verification Portal
+After=network.target postgresql.service redis-server.service
+
+[Service]
+User=kanoverify
+Group=www-data
+WorkingDirectory=/opt/kanoverify
+EnvironmentFile=/etc/kanoverify.env
+RuntimeDirectory=kanoverify
+ExecStart=/opt/kanoverify/.venv/bin/gunicorn kanoverify.wsgi:application \
+    --bind unix:/run/kanoverify/gunicorn.sock --workers 4 --timeout 60 --max-requests 2000 --max-requests-jitter 200
+Restart=always
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/srv/kanoverify /run/kanoverify
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
